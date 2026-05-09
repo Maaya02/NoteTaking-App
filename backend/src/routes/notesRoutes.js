@@ -1,8 +1,10 @@
 import express from 'express'
-import { createNote, putNote, deleteNote, getAllNotes } from '../controller/notesController.js'
+import { createNote, putNote, deleteNote, getAllNotes,getNoteById } from '../controller/notesController.js'
 
 const router = express.Router();
 router.get("/", getAllNotes)
+// fetching a specific note: 
+router.get("/:id", getNoteById)
 router.post("/", createNote)
 router.put("/:id", putNote)
 router.delete("/:id", deleteNote)
