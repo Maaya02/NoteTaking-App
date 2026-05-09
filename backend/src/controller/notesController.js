@@ -1,15 +1,58 @@
-export const getAllNotes = (req,res) => {
-    res.status(200).send("You just fetched all routes ")
+import Note from '../models/Note.js'
+
+export const getAllNotes = async (req, res) => {
+    try {
+        const notes = await Note.find()
+        res.status(200).json(notes)
+    } catch (error) {
+        console.error("Error in getAllNotes controller", error)
+        res.status(500).json({ message: "Internal Server Error" })
+    }
 }
 
-export const createNote = (req,res) => {
-    res.status(201).json({message:"Note Created Successfully"})
+export const createNote = async (req, res) => {
+    try {
+        const { title, content } = req.body
+        console.log(title, content)
+        const newNote = new Note({ title, content })
+
+        await newNote.save()
+        res.status(201).json({ message: "Note Created Successfully" })
+    } catch (error) {
+        console.error("ERROR BODY:", req.body);
+        console.error("Error in createNote controller", error);
+        res.status(500).json({ message: "Internal Server Error" });
+    }
 }
 
-export const putNote = (req,res) => {
-    res.status(200).json({message:"Note updated successfully"})
+export const putNote = async (req, res) => {
+    try {
+        const { title, content } = req.body
+        const updatedNote = await Note.findByIdAndUpdate(
+            req.params.id,
+            { title, content },
+            {
+                new: true,
+
+            }
+        )
+        if (!updatedNote) return res.status(404).json({ message: "Note not found" })
+        res.status(200).json({ message: "Note Updated Successfully" })
+    } catch (error) {
+        console.error("Error in updated controller", error);
+        res.status(500).json({ message: "Internal Server Error" });
+
+    }
 }
 
-export const deleteNote = (req,res) => {
-     res.status(200).json({message:"Note deleted successfully"})
+export const deleteNote = async (req, res) => {
+    try{
+        const deletedNote = await Note.findByIdAndDelete(req.params.id)
+        if(!deletedNote) return res.status(404).json({message: "Note not found"})
+        res.json({message: "Note deleted successfully"})
+    }catch(error){
+        console.error("Error in delete note controller", error);
+        res.status(500).json({ message: "Internal Server Error" });
+
+    }
 }
